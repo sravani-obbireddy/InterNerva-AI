@@ -119,36 +119,78 @@ def analyze(
     return result
 
 
-# ---- Saved interview sessions (PostgreSQL) ----
-from fastapi import Body
+# ---- Saved interview sessions (PostgreSQL) and login ----
+from fastapi import Body, Depends, Header, HTTPException
 
+import auth
 import db
 
 try:
     db.init_db()
+    auth.init_auth()
     print("Database ready")
 except Exception as error:
     print("Database not available:", error)
 
 
+def current_user(authorization: str = Header("")):
+    token = authorization.removeprefix("Bearer ").strip()
+    user = auth.user_for_token(token) if token else None
+    if not user:
+        raise HTTPException(401, "Please log in.")
+    return user
+
+
+@app.post("/auth/register")
+def register(body: dict = Body(...)):
+    try:
+        result = auth.register(str(body.get("name", "")), str(body.get("email", "")), str(body.get("password", "")))
+    except ValueError as error:
+        raise HTTPException(400, str(error))
+    with db._connect() as conn:
+        count = conn.execute("SELECT count(*) FROM users").fetchone()[0]
+    if count == 1:
+        db.claim_old_sessions(result["user"]["id"])
+    return result
+
+
+@app.post("/auth/login")
+def login(body: dict = Body(...)):
+    try:
+        return auth.login(str(body.get("email", "")), str(body.get("password", "")))
+    except ValueError as error:
+        raise HTTPException(400, str(error))
+
+
+@app.post("/auth/logout")
+def logout(authorization: str = Header("")):
+    auth.logout(authorization.removeprefix("Bearer ").strip())
+    return {"logged_out": True}
+
+
+@app.get("/auth/me")
+def me(user: dict = Depends(current_user)):
+    return user
+
+
 @app.get("/sessions")
-def get_sessions():
-    return db.list_sessions()
+def get_sessions(user: dict = Depends(current_user)):
+    return db.list_sessions(user["id"])
 
 
 @app.post("/sessions")
-def post_session(session: dict = Body(...)):
-    db.save_session(session)
+def post_session(session: dict = Body(...), user: dict = Depends(current_user)):
+    db.save_session(session, user["id"])
     return {"saved": True}
 
 
 @app.delete("/sessions/{session_id}")
-def remove_session(session_id: str):
-    db.delete_session(session_id)
+def remove_session(session_id: str, user: dict = Depends(current_user)):
+    db.delete_session(session_id, user["id"])
     return {"deleted": True}
 
 
 @app.delete("/sessions")
-def remove_all_sessions():
-    db.clear_sessions()
+def remove_all_sessions(user: dict = Depends(current_user)):
+    db.clear_sessions(user["id"])
     return {"cleared": True}

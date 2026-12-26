@@ -1,19 +1,38 @@
 import { useEffect, useState } from "react";
+import Login from "./Login";
 import ConfigureInterview from "./ConfigureInterview";
 import InterviewScreen from "./InterviewScreen";
 import { Dashboard, ReportView, MyReports, Progress, Settings, Help } from "./Pages";
 
-const KEY = "internerva.sessions";
+
 const read = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } };
 
 const NAV = [["dashboard", "🏠", "Home"], ["reports", "📊", "My Reports"], ["progress", "📈", "Progress"], ["settings", "⚙️", "Settings"], ["help", "❓", "Help"]];
 const API = "http://127.0.0.1:8000";
-const send = (path, method, body) => fetch(API + path, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }).catch(() => {});
+const AUTH = "internerva.auth";
+const authHeader = () => { const a = read(AUTH, null); return a ? { Authorization: "Bearer " + a.token } : {}; };
+
+const send = (path, method, body) => fetch(API + path, { method, headers: { ...authHeader(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }).catch(() => {});
 
 const GROUP = { configure: "dashboard", interview: "dashboard", report: "reports" };
 
 export default function App() {
+  const [auth, setAuth] = useState(() => read(AUTH, null));
+  const onLogin = (data) => { write(AUTH, data); setAuth(data); };
+  const onLogout = async () => { await send("/auth/logout", "POST"); localStorage.removeItem(AUTH); setAuth(null); };
+
+  useEffect(() => {
+    if (!auth) return;
+    fetch(API + "/auth/me", { headers: authHeader() }).then((r) => { if (r.status === 401) { localStorage.removeItem(AUTH); setAuth(null); } }).catch(() => {});
+  }, []);
+
+  if (!auth) return <div className="app"><style>{css}</style><Login api={API} onLogin={onLogin} /></div>;
+  return <Main key={auth.user.id} user={auth.user} onLogout={onLogout} />;
+}
+
+function Main({ user, onLogout }) {
+  const KEY = "internerva.sessions." + user.id;
   const [page, setPage] = useState("dashboard");
   const [config, setConfig] = useState(null);
   const [openId, setOpenId] = useState(null);
@@ -22,7 +41,7 @@ export default function App() {
   const save = (list) => { setSessions(list); write(KEY, list); };
 
   useEffect(() => {
-    fetch(API + "/sessions").then((r) => (r.ok ? r.json() : Promise.reject())).then(async (stored) => {
+    fetch(API + "/sessions", { headers: authHeader() }).then((r) => (r.ok ? r.json() : Promise.reject())).then(async (stored) => {
       const ids = new Set(stored.map((s) => String(s.id)));
       for (const s of read(KEY, []).filter((x) => !ids.has(String(x.id))).reverse()) await send("/sessions", "POST", s);
       setSessions((current) => {
@@ -55,6 +74,7 @@ export default function App() {
         {NAV.map(([id, icon, label]) => (
           <button key={id} type="button" className={"app-nav" + (active === id ? " on" : "")} onClick={() => setPage(id)}>{icon} {label}</button>
         ))}
+        <button type="button" className="app-nav" onClick={onLogout}>Logout ({user.name})</button>
         <div className="app-promo">🚀<br />Prepare Smarter.<br />Perform Better.</div>
       </aside>
       <div className="app-content">
