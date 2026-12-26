@@ -1,7 +1,7 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 
-export default function Login({ api, onLogin }) {
-  const [mode, setMode] = useState("login");
+export default function Login({ api, onLogin, initialMode = "login", onBack }) {
+  const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,7 @@ export default function Login({ api, onLogin }) {
 
   return (
     <div className="pg" style={{ margin: "60px auto", width: 340, maxWidth: "92%" }}>
-      <h1>InterNerva AI</h1>
+      <button className="pg-link" type="button" onClick={onBack}>Back to home</button><h1>InterNerva AI</h1>
       <p>{isRegister ? "Create your account" : "Log in to continue"}</p>
       <form onSubmit={submit}>
         {isRegister && <input className="pg-input" placeholder="Name" value={form.name} onChange={set("name")} required />}

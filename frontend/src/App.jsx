@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Login from "./Login";
+import Landing from "./Landing";
 import ConfigureInterview from "./ConfigureInterview";
 import InterviewScreen from "./InterviewScreen";
 import { Dashboard, ReportView, MyReports, Progress, Settings, Help } from "./Pages";
@@ -19,15 +20,16 @@ const GROUP = { configure: "dashboard", interview: "dashboard", report: "reports
 
 export default function App() {
   const [auth, setAuth] = useState(() => read(AUTH, null));
+  const [screen, setScreen] = useState(null);
   const onLogin = (data) => { write(AUTH, data); setAuth(data); };
-  const onLogout = async () => { await send("/auth/logout", "POST"); localStorage.removeItem(AUTH); setAuth(null); };
+  const onLogout = async () => { await send("/auth/logout", "POST"); localStorage.removeItem(AUTH); setAuth(null); setScreen(null); };
 
   useEffect(() => {
     if (!auth) return;
     fetch(API + "/auth/me", { headers: authHeader() }).then((r) => { if (r.status === 401) { localStorage.removeItem(AUTH); setAuth(null); } }).catch(() => {});
   }, []);
 
-  if (!auth) return <div className="app"><style>{css}</style><Login api={API} onLogin={onLogin} /></div>;
+  if (!auth) return <div className="app"><style>{css}</style>{screen ? <Login api={API} initialMode={screen} onLogin={onLogin} onBack={() => setScreen(null)} /> : <Landing onStart={setScreen} />}</div>;
   return <Main key={auth.user.id} user={auth.user} onLogout={onLogout} />;
 }
 
@@ -85,6 +87,7 @@ function Main({ user, onLogout }) {
 }
 
 const css = `
+.app .pg-btn{color:#fff}.app .pg-btn.big{color:#4b38d3}.app .pg-link{color:#4b38d3}
 body{margin:0}
 .app{display:flex;min-height:100vh;background:#ece9ff;color:#17104d;font-family:Inter,system-ui,sans-serif}
 .app *{box-sizing:border-box}
