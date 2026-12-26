@@ -1,0 +1,69 @@
+{
+  "results": {
+    "raw | Random Forest": {
+      "AUC": 0.523,
+      "accuracy": 0.589,
+      "F1": 0.395
+    },
+    "raw | XGBoost": {
+      "AUC": 0.491,
+      "accuracy": 0.588,
+      "F1": 0.289
+    },
+    "raw | SVM": {
+      "AUC": 0.609,
+      "accuracy": 0.601,
+      "F1": 0.381
+    },
+    "raw | Logistic Regression": {
+      "AUC": 0.714,
+      "accuracy": 0.658,
+      "F1": 0.605
+    },
+    "relative to own average | Random Forest": {
+      "AUC": 0.35,
+      "accuracy": 0.422,
+      "F1": 0.279
+    },
+    "relative to own average | XGBoost": {
+      "AUC": 0.348,
+      "accuracy": 0.442,
+      "F1": 0.198
+    },
+    "relative to own average | SVM": {
+      "AUC": 0.333,
+      "accuracy": 0.432,
+      "F1": 0.149
+    },
+    "relative to own average | Logistic Regression": {
+      "AUC": 0.486,
+      "accuracy": 0.428,
+      "F1": 0.359
+    },
+    "raw + relative | Random Forest": {
+      "AUC": 0.504,
+      "accuracy": 0.571,
+      "F1": 0.299
+    },
+    "raw + relative | XGBoost": {
+      "AUC": 0.427,
+      "accuracy": 0.584,
+      "F1": 0.239
+    },
+    "raw + relative | SVM": {
+      "AUC": 0.501,
+      "accuracy": 0.586,
+      "F1": 0.354
+    },
+    "raw + relative | Logistic Regression": {
+      "AUC": 0.728,
+      "accuracy": 0.668,
+      "F1": 0.646
+    }
+  },
+  "best": {
+    "features": "raw + relative",
+    "model": "Logistic Regression",
+    "AUC": 0.728
+  }
+}
