@@ -12,6 +12,7 @@ from delivery import delivery_scores, load_audio, voice_stats
 from camera import analyze_camera
 from quality_runtime import analyze_quality, analyze_soft
 from score_explain import explain_score
+import fact_check
 
 app = FastAPI(title="InterNerva AI")
 app.add_middleware(
@@ -83,6 +84,7 @@ def analyze(
 
     if qtype == "Technical" and quality_bundle is not None:
         quality = analyze_quality(question, reference_answer, text, embed_normalized, relevance_model, quality_bundle)
+        quality = fact_check.apply(quality, reference_answer, text, embed_normalized)
         missed = [k for k in keys if k not in found]
         if missed:
             quality["content_feedback"].append("Key words you did not mention: " + ", ".join(missed[:4]) + ".")
