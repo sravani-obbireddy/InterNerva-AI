@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Login from "./Login";
+import Welcome from "./Welcome";
 import Landing from "./Landing";
 import ConfigureInterview from "./ConfigureInterview";
 import InterviewScreen from "./InterviewScreen";
@@ -35,7 +36,7 @@ export default function App() {
 
 function Main({ user, onLogout }) {
   const KEY = "internerva.sessions." + user.id;
-  const [page, setPage] = useState("dashboard");
+  const [page, setPage] = useState("welcome");
   const [config, setConfig] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [sessions, setSessions] = useState(() => read(KEY, []));
@@ -56,6 +57,7 @@ function Main({ user, onLogout }) {
   }, []);
   const open = (id) => { setOpenId(id); setPage("report"); };
   const finish = (session) => { save([session, ...sessions]); send("/sessions", "POST", session); open(session.id); };
+  if (page === "welcome") return <div className="app"><style>{css}</style><Welcome onStart={() => setPage("configure")} /></div>;
   const active = GROUP[page] || page;
 
   let view;
