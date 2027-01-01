@@ -27,7 +27,7 @@ embedder = SentenceTransformer("all-MiniLM-L6-v2")
 
 try:
     relevance_model = joblib.load("relevance_model.joblib")
-    quality_bundle = joblib.load("quality_model.joblib")
+    quality_bundle = joblib.load("quality_model_v2.joblib")
     print("Loaded trained answer quality model:", quality_bundle["name"])
 except Exception as error:
     relevance_model = quality_bundle = None
