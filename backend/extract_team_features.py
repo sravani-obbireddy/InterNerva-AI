@@ -1,4 +1,4 @@
-﻿import csv, glob, os
+import csv, glob, os
 import cv2
 import mediapipe as mp
 import numpy as np
@@ -21,6 +21,8 @@ for path in sorted(glob.glob(os.path.join(FOLDER, "*.mp4"))):
             break
         if i / fps >= next_time:
             next_time += 0.5
+            if os.path.basename(path) in ("P02_Q1.mp4", "P02_Q5.mp4"):
+                frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
             image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
             result = landmarker.detect(image)
             if not result.face_landmarks:
